@@ -1,70 +1,43 @@
-## 프로젝트 문서
+# PortSim
 
-[문서 목차](Document/README.md) · [현재 구현 현황](Document/Planning/ImplementationStatus.md) · [향후 구현 계획](Document/Planning/ImplementationRoadmap.md)
+부산항 신항 7부두(DGT)를 참고해 컨테이너 하역·운반·적재를 재현하는 **Unreal Engine 5.6 기반 항만 자동화 시뮬레이터**입니다. 웹 관제에서 장비 상태를 조회하고, 시뮬레이션에 고장을 발생시켜 작업 보류부터 복구까지 확인할 수 있습니다.
 
-## Windows 실행
+[![Unreal Engine에서 실행한 PortSim 항만 전경](Document/Planning/Presentations/terminal-overview.jpg)](Document/Planning/Presentations/KakaoTalk_20261117_202227457.mp4)
 
-- `StartPortSim.cmd` 더블클릭: UE **5.6** 에디터와 웹 서버를 함께 실행합니다. 에디터에서 플레이를 누르면 됩니다.
-- `StartDashboard.cmd` 더블클릭: 웹 서버만 켜고 브라우저를 엽니다. 주소는 `http://127.0.0.1:4173`입니다.
-- 웹 서버는 PC를 재시작하면 다시 켜야 합니다. 코드를 받은 뒤 실행 파일을 다시 누르면 이전 코드의 서버는 자동으로 재시작하고, 최신 서버는 재사용합니다.
-- `.uproject`의 엔진 연결은 공통 버전 `5.6`을 사용합니다. PC마다 다른 엔진 GUID를 저장소에 커밋하지 마세요.
-- UE 설치 경로가 다르면 `PortSim/Scripts/LaunchPortSim.ps1 -Engine "설치 경로"`를 사용하세요. Node.js는 PATH/표준 설치 경로/사용 가능한 Codex 런타임 순으로 찾으며 `-NodePath`로 직접 지정할 수도 있습니다.
+[정상 운송 시연](Document/Planning/Presentations/KakaoTalk_20261117_202227457.mp4) · [웹 관제 시연](Document/Planning/Presentations/KakaoTalk_20261117_202229038.mp4) · [기술 문서](Document/README.md)
 
-## 웹 관제 대시보드
+## 주요 기능
 
-`PortSim/Scripts/LaunchDashboard.ps1` 실행 후 `http://127.0.0.1:4173`에서 장비·화물·센서·시간 비교를 조회할 수 있습니다. 언리얼 시뮬레이션의 실제 액터 데이[...]
+| 기능 | 확인할 수 있는 동작 |
+| --- | --- |
+| 항만 물류 | 안벽 크레인(STS)이 선박에서 컨테이너를 내려 무인운반차(AGV)에 인계하고, 야드 크레인(RMG)이 지정 슬롯에 적재합니다. 선적은 역방향으로 진행합니다. |
+| 장비·환경 시뮬레이션 | 가상 센서로 정렬·잠금·하중을 확인합니다. 바람·파랑·강수 등 환경 설정이 장비와 화물의 움직임에 반영됩니다. |
+| 웹 관제와 복구 | Node.js 기반 대시보드에서 엔진의 장비·화물 상태를 조회하고, 장비 고장과 복구 시나리오를 실행합니다. |
 
-통합 터미널의 RMG도 센서 관측에 따른 정렬·잠금·시험 인양·야드 지지면 확인을 사용합니다. Konecranes 문서에서 선택한 사양과 미확인 설치 가정은 `PortSim/Config/RMG_Simulation.json`에 분리되어 있습니다. 웹에서 RMG를 선택하면 픽업·센서·하중·물리 상태를 볼 수 있습니다. 자료 해석, 모델 범위와 시험 방법은 [RMG 센서 제어](Document/RMG/SensorControl.md)를 참고하세요.
+## 개인 기여 — 한준수 (`junsoowoo`)
 
-1. ui 추가 (대시보드 추가)
-1-1 컨테이너 클릭 시, 무게/화물종류/날짜 등 컨테이너 정보 UI 추가
-1-2 장비 클릭 시, 장비의 작동 시간/작업량 등 작업 정보 UI 추가 
+- [돌발상황 제어와 자동 복구](https://github.com/junsoowoo/PortSim/commit/66a6414)에서 웹 명령과 엔진 상태를 연결하고, 오류 해제·작업 재개·후속 완료가 각각 기록되도록 구현했습니다. [통합 시험 코드](https://github.com/junsoowoo/PortSim/commit/309f13c)도 추가했습니다.
+- [AGV 도로 통제 해제 후 운행 재개](https://github.com/junsoowoo/PortSim/commit/a730a1ff89a35b18cc5f9106b98334041c1dc9f6)에서 해제된 구역에 연결된 대기 차량과 후속 대기열만 즉시 재계획하도록 수정했습니다. 별도 차단 구역이나 물리적으로 가로막힌 차량에는 기존 정지 조건을 유지합니다.
 
-2. 다양한 경로로 컨테이너 이동
-2-1 다음 작업 스케줄 시스템 (RMG가 다음 작업 할 장소로 컨테이너 이동)
+## Windows에서 실행
 
-3. 컨테이너 랜덤
-3-1 컨테이너 무게 다양화
-3-2 컨테이너 무게중심 다양화
-3-3 컨테이너 화물종류 다양화
+저장소를 받은 뒤 **Unreal Engine 5.6**과 **Node.js**를 준비합니다. UE C++ 빌드 도구가 필요한 경우 [빌드 스크립트](PortSim/Scripts/BuildPortSim.ps1)를 참고하세요.
 
-4 항만 사이즈
-4-1 실제 항만 사이즈 만큼 프로젝트 키우기 (진행중)
-| 기준 항만           	|                    부산항 신항 7부두 DGT 	|
-| 전체 안벽           	|                        **1,050m** 		|
-| 전체 터미널 면적       |                      **837,000㎡** 		|
-| 실제 CY 면적        	|                      **517,000㎡** 		|
-| 전체 깊이 참고값       |                        약 **800m** 		|
-| 선석              		|                             **3** 			|
-| STS             		|                            **9대** 			|
-| AGV             		|                           **60대** 		|
-| ARMG            		|                           **46대** 		|
-| 자동화 Yard Block  	|                         약 **23개** 		|
-| Yard Row        		|                           **10열** 		|
-| Yard Tier       		|                            **6단** 			|
-| STS 인양 높이       	|                           **53m** 		|
-| STS 전체 높이 참고    |                         약 **93m** 		|
-| ARMG 높이 참고      	|                         약 **34m** 		|
-| 컨테이너            	| **40ft, 12.192 × 2.438 × 2.591m** 	|
-| AGV / STS 운영 기준 	|                      **약 5대/STS** 		|
+| 실행 파일 | 동작 |
+| --- | --- |
+| `StartPortSim.cmd` | UE 에디터와 로컬 관제 서버를 엽니다. 에디터에서 **Play**를 눌러 시뮬레이션을 시작합니다. |
+| `StartDashboard.cmd` | 관제 서버만 엽니다. 기본 주소는 `http://127.0.0.1:4173`입니다. 실시간 상태를 보려면 엔진을 함께 실행하세요. |
 
-5. STS, AGV, RMG 개선
-5-1 STS, RMG : 하역/적재 시, 흔들림으로 인한 속도 저하 개선
-5-2 AGV : 이동 시, 병목 현상 개선, 바퀴 구현
+UE나 Node.js 설치 경로를 직접 지정해야 할 경우 [실행 스크립트](PortSim/Scripts/LaunchPortSim.ps1)와 [대시보드 실행 안내](Dashboard/README.md#실행)를 참고하세요.
 
-6. 실시간 바람 물리 연동 (완료)
-6-1 컨테이너 : 실시간 풍속·풍향과 컨테이너 이동 속도를 이용한 상대풍 항력 적용
-6-2 STS : 풍속 센서 값을 현수 동역학에 연결하여 스프레더·컨테이너 흔들림 반영
-6-3 Anti-Sway : 풍압 평형 위치 선행 보상과 로프 각도·각속도 피드백으로 변화하는 바람 보상
-6-4 관제 : STS별 풍속, 풍압 보상량, 흔들림 각도·각속도를 대시보드 데이터에 추가
-6-5 돌풍 : 평균풍과 독립된 6~12초 돌풍(2~5m/s 증속, 최대풍 구간 포함, 이후 5~15분 간격)을 컨테이너 항력·STS 센서·Anti-Sway에 연동
+## 테스트와 구현 범위
 
-돌풍 범위와 발생 간격은 부산항 DGT 실측값이나 장비 운전정지 기준이 아니라 정상 운전 비교를 위한 시뮬레이션 가정이다. 평균풍 대표값 3.5m/s는 [기상청 부산 지역별 기후특성](https://www.weather.go.kr/w/climate/statistics/region.do?area=7)의 계절 평균풍속 약 3.2~3.7m/s 범위를 참고한다.
+```powershell
+npm --prefix Dashboard test
+./PortSim/Scripts/TestSTS.ps1 -Mode Faults
+```
 
-7 환경 - 파랑·너울에 따른 선박 운동
-7-1 Sea State : 항내 단주기 파랑(0.10~0.40m, 4.5~7초)과 장주기 너울(0.15~0.60m, 8~13초)을 독립 성분으로 합성
-7-2 선박 응답 : 3척에 서로 다른 위상을 적용하고, 축소 응답계수로 surge/sway/heave 및 roll/pitch를 계산
-7-3 적재 연동 : 선박과 선상 컨테이너의 위치·회전·속도, STS 픽업 목표와 센서 입력을 동일한 선박 운동으로 갱신
-7-4 제어 : `Ctrl+1`로 Sea Motion을 OFF/ON하며, OFF 동안 파랑 시계를 동결하고 선박을 기준 자세로 복귀
+- **AGV 재개 회귀 시험** — UE 자동화에서 `PortSim.Traffic.RoadReopeningResumesWaitingAGVs`를 실행합니다. 도로 해제 뒤 영향받은 대기열의 재계획, 독립된 차단 구역의 유지, 물리 장애물 제거 후 주행 재개를 검사합니다. [시험 코드](PortSim/Source/PortSim/AGVRoadRecoveryTests.cpp)
+- **검증 범위** — 장비·센서 입력은 시뮬레이션에서 생성합니다. 공개 장비 사양과 모델 가정은 기술 문서에 적었으며, 테스트 결과는 해당 시나리오와 설정에 해당합니다.
 
-파고 구간은 기상청 해양기후정보의 `낮음(1m 미만)` 범위 안에서 정상 항만 작업을 비교하기 위한 가정이다. 실제 부산항 운항 모델로 사용하려면 대상 선박의 RAO, 적재상태, 계류삭·방충재 강성 및 부두별 관측 스펙트럼으로 응답계수를 교체해야 한다.
+[현재 구현](Document/Planning/ImplementationStatus.md) · [향후 계획](Document/Planning/ImplementationRoadmap.md) · [항만 배치 기준](Document/STS/LegacyDGTLayout.md) · [STS 모델과 가정](Document/STS/DynamicsModel.md) · [돌발상황 검증](Document/Safety/LiveIncidentManagement.md) · [기상 운전 조건](Document/Environment/WeatherOperations.md) · [돌풍·파랑 모델 코드](PortSim/Source/PortSim/PortEnvironmentComponent.cpp)
